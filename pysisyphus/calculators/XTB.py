@@ -58,8 +58,8 @@ class XTB(Calculator):
         alpb : str, optional
             Solvent for ALPB calculation, by default no solvent model is
             used.
-        gfn : int or str, must be (0, 1, 2, or "ff")
-            Hamiltonian for the XTB calculation (GFN0, GFN1, GFN2, or GFNFF).
+        gfn : int or str, must be (0, 1, 2, "ff", "gxtb")
+            Hamiltonian for the XTB calculation (GFN0, GFN1, GFN2, GFNFF or g-xTB).
         acc : float, optional
             Accuracy control of the calculation, the lower the tighter several
             numerical thresholds are chosen.
@@ -97,7 +97,7 @@ class XTB(Calculator):
 
         self.topo_used = 0
         self.xtbrestart = None
-        valid_gfns = (0, 1, 2, "ff")
+        valid_gfns = (0, 1, 2, "ff", "gxtb")
         assert (
             self.gfn in valid_gfns
         ), f"Invalid gfn argument. Allowed arguments are: {', '.join(valid_gfns)}!"
@@ -204,7 +204,12 @@ class XTB(Calculator):
             alpb = f"--alpb {self.alpb}".split()
             add_args = add_args + alpb
         # Select parametrization
-        gfn = ["--gfnff"] if self.gfn == "ff" else f"--gfn {self.gfn}".split()
+        if self.gfn == "gxtb":
+            gfn = ["--gxtb"]
+        elif self.gfn == "ff":
+            gfn = ["--gfnff"]
+        else:
+            gfn = f"--gfn {self.gfn}".split()
         add_args = add_args + gfn
         return add_args
 
